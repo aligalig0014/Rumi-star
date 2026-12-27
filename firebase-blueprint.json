@@ -1,0 +1,562 @@
+{
+  "entities": {
+    "UserCloudAccount": {
+      "title": "UserCloudAccount",
+      "description": "Permanent cloud-synced RUMI STAR user profile, permanent ID, level, coins, SVIP status, Coin Seller wallet/status, Super Admin & Official/CS/Guide tags, equipped frame/entry, and owned item IDs bound to Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID (immutable owner identifier)",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uniqueUid": {
+          "type": "string",
+          "description": "Permanent RUMI STAR numeric or custom user ID",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google Gmail address of the account owner (PII - owner/admin only)",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "username": {
+          "type": "string",
+          "description": "Display username shown in voice rooms and profile",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "Profile picture URL",
+          "maxLength": 500
+        },
+        "bio": {
+          "type": "string",
+          "description": "User profile bio",
+          "maxLength": 200
+        },
+        "country": {
+          "type": "string",
+          "description": "User country",
+          "maxLength": 40
+        },
+        "language": {
+          "type": "string",
+          "description": "Preferred language",
+          "maxLength": 40
+        },
+        "gender": {
+          "type": "string",
+          "description": "User gender",
+          "enum": ["Male", "Female", "Other"]
+        },
+        "age": {
+          "type": "number",
+          "description": "User age (18 to 99)"
+        },
+        "coins": {
+          "type": "number",
+          "description": "Permanent coin balance"
+        },
+        "demoPoints": {
+          "type": "number",
+          "description": "Bonus / demo points balance"
+        },
+        "diamonds": {
+          "type": "number",
+          "description": "Earned gift diamonds balance"
+        },
+        "userLevel": {
+          "type": "number",
+          "description": "Account gifting level"
+        },
+        "exp": {
+          "type": "number",
+          "description": "Accumulated experience points"
+        },
+        "vipLevel": {
+          "type": "number",
+          "description": "VIP tier level"
+        },
+        "svipLevel": {
+          "type": "number",
+          "description": "SVIP tier level (0 to 7)"
+        },
+        "svipPoints": {
+          "type": "number",
+          "description": "Accumulated SVIP points"
+        },
+        "popularity": {
+          "type": "number",
+          "description": "Account popularity score"
+        },
+        "totalGiftSent": {
+          "type": "number",
+          "description": "Lifetime gift sending coins total for persistent rankings"
+        },
+        "cpPartnerFirebaseUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of accepted CP partner",
+          "maxLength": 128
+        },
+        "cpPartnerUniqueUid": {
+          "type": "string",
+          "description": "Permanent User ID of accepted CP partner",
+          "maxLength": 20
+        },
+        "cpLevel": {
+          "type": "number",
+          "description": "Accepted CP relationship level"
+        },
+        "cpExp": {
+          "type": "number",
+          "description": "Accepted CP relationship EXP"
+        },
+        "cpRingId": {
+          "type": "string",
+          "description": "Equipped CP ring identifier",
+          "maxLength": 64
+        },
+        "streakDays": {
+          "type": "number",
+          "description": "Daily check-in streak count"
+        },
+        "lastCheckinDate": {
+          "type": "string",
+          "description": "ISO date string of last daily check-in",
+          "maxLength": 32
+        },
+        "equippedFrame": {
+          "type": "string",
+          "description": "Currently equipped avatar frame ID",
+          "maxLength": 80
+        },
+        "selectedFrameId": {
+          "type": "string",
+          "description": "Selected avatar frame ID",
+          "maxLength": 80
+        },
+        "frameEquipped": {
+          "type": "boolean",
+          "description": "Whether the selected avatar frame is currently equipped"
+        },
+        "equippedVehicle": {
+          "type": "string",
+          "description": "Currently equipped entrance vehicle ID",
+          "maxLength": 80
+        },
+        "selectedEntryId": {
+          "type": "string",
+          "description": "Currently selected room entry effect ID",
+          "maxLength": 80
+        },
+        "nameColor": {
+          "type": "string",
+          "description": "Equipped nickname highlight color",
+          "maxLength": 40
+        },
+        "equippedProfileTheme": {
+          "type": "string",
+          "description": "Equipped profile background preset ID or uploaded background URL",
+          "maxLength": 500
+        },
+        "customUid": {
+          "type": "string",
+          "description": "Active custom vanity UID if purchased",
+          "maxLength": 20
+        },
+        "customUidExpiresAt": {
+          "type": "number",
+          "description": "Unix epoch ms expiry of custom UID"
+        },
+        "familyId": {
+          "type": "string",
+          "description": "Joined family identifier",
+          "maxLength": 64
+        },
+        "ownedItemIds": {
+          "type": "array",
+          "description": "Bounded list (max 100) of owned store/SVIP frame & vehicle IDs"
+        },
+        "superAdminBadge": {
+          "type": "boolean",
+          "description": "Admin-assigned permanent Super Admin ID badge & frame privilege (admin-only write)"
+        },
+        "coinSellerBadge": {
+          "type": "boolean",
+          "description": "Admin-assigned permanent Official Coin Seller ID badge & privilege (admin-only write)"
+        },
+        "sellerCoins": {
+          "type": "number",
+          "description": "Official Coin Seller remaining stock coins (admin can add/set; owner seller may only decrease on transfer)"
+        },
+        "sellerAssignedTotal": {
+          "type": "number",
+          "description": "Total seller stock coins ever assigned by Admin (admin-only write)"
+        },
+        "sellerWhatsapp": {
+          "type": "string",
+          "description": "Official Coin Seller WhatsApp contact number",
+          "maxLength": 40
+        },
+        "sellerOrders3d": {
+          "type": "number",
+          "description": "Seller 3-day completed orders display metric"
+        },
+        "sellerFrozen": {
+          "type": "boolean",
+          "description": "Whether Admin paused/froze this seller account (admin-only write)"
+        },
+        "sellerHideBalance": {
+          "type": "boolean",
+          "description": "Whether seller chose to hide stock balance in UI"
+        },
+        "officialBadgeUntil": {
+          "type": "number",
+          "description": "Unix epoch ms expiry (4102444800000 for permanent) of Admin-assigned OFFICIAL badge (admin-only write)"
+        },
+        "csBadgeUntil": {
+          "type": "number",
+          "description": "Unix epoch ms expiry (4102444800000 for permanent) of Admin-assigned CS badge (admin-only write)"
+        },
+        "guideBadgeUntil": {
+          "type": "number",
+          "description": "Unix epoch ms expiry (4102444800000 for permanent) of Admin-assigned GUIDE badge (admin-only write)"
+        },
+        "adminSyncAt": {
+          "type": "number",
+          "description": "Unix epoch ms timestamp of last authoritative Admin Panel sync (admin-only write)"
+        },
+        "role": {
+          "type": "string",
+          "description": "Account role (locked to 'user' on client create/update; admin-only escalation)",
+          "enum": ["user", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of account creation (immutable)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last cloud sync"
+        }
+      },
+      "required": [
+        "uid",
+        "uniqueUid",
+        "email",
+        "username",
+        "avatarUrl",
+        "bio",
+        "country",
+        "language",
+        "gender",
+        "age",
+        "coins",
+        "demoPoints",
+        "diamonds",
+        "userLevel",
+        "exp",
+        "vipLevel",
+        "svipLevel",
+        "svipPoints",
+        "popularity",
+        "streakDays",
+        "lastCheckinDate",
+        "equippedFrame",
+        "selectedFrameId",
+        "frameEquipped",
+        "equippedVehicle",
+        "selectedEntryId",
+        "nameColor",
+        "customUid",
+        "customUidExpiresAt",
+        "familyId",
+        "ownedItemIds",
+        "superAdminBadge",
+        "coinSellerBadge",
+        "sellerCoins",
+        "sellerAssignedTotal",
+        "sellerWhatsapp",
+        "sellerOrders3d",
+        "sellerFrozen",
+        "sellerHideBalance",
+        "officialBadgeUntil",
+        "csBadgeUntil",
+        "guideBadgeUntil",
+        "adminSyncAt",
+        "role",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudRoom": {
+      "title": "CloudRoom",
+      "description": "Permanent cloud-synced user voice room configuration so users never lose or need to recreate their room across restarts.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "description": "Unique room identifier matching document ID",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerFirebaseUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the room owner (immutable)",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUniqueUid": {
+          "type": "string",
+          "description": "RUMI STAR permanent User ID of the room owner",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Voice room title",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "announcement": {
+          "type": "string",
+          "description": "Room announcement message",
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "description": "Room category",
+          "maxLength": 40
+        },
+        "country": {
+          "type": "string",
+          "description": "Room country",
+          "maxLength": 40
+        },
+        "language": {
+          "type": "string",
+          "description": "Room language",
+          "maxLength": 40
+        },
+        "themeId": {
+          "type": "string",
+          "description": "Selected room background theme ID",
+          "maxLength": 60
+        },
+        "coverUrl": {
+          "type": "string",
+          "description": "Room DP / cover URL",
+          "maxLength": 500
+        },
+        "roomFrameId": {
+          "type": "string",
+          "description": "Selected room frame ID",
+          "maxLength": 64
+        },
+        "maxSeats": {
+          "type": "number",
+          "description": "Maximum mic seats (8 to 13)"
+        },
+        "chatPermission": {
+          "type": "string",
+          "description": "Who can chat in room",
+          "enum": ["anyone", "seated"]
+        },
+        "micPermission": {
+          "type": "string",
+          "description": "Who can take mic seat",
+          "enum": ["anyone", "invite"]
+        },
+        "giftPermission": {
+          "type": "string",
+          "description": "Who can send gifts",
+          "enum": ["anyone", "seated", "off"]
+        },
+        "entryEffectsEnabled": {
+          "type": "boolean",
+          "description": "Whether room entry animations are enabled"
+        },
+        "superMic": {
+          "type": "boolean",
+          "description": "Whether Super Mic mode is enabled"
+        },
+        "gameEnabled": {
+          "type": "boolean",
+          "description": "Whether room mini-games are enabled"
+        },
+        "gameType": {
+          "type": "string",
+          "description": "Default mini-game type",
+          "enum": ["wheel", "crash", "slots"]
+        },
+        "gameRoundSeconds": {
+          "type": "number",
+          "description": "Mini-game round duration in seconds (5 to 30)"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Bounded list (max 10) of short room tags"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the permanent room is active"
+        },
+        "totalGiftCoins": {
+          "type": "number",
+          "description": "Cumulative room gift sending coins total for persistent room heat and ranking"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of room creation (immutable)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last room settings sync"
+        }
+      },
+      "required": [
+        "roomId",
+        "ownerFirebaseUid",
+        "ownerUniqueUid",
+        "title",
+        "announcement",
+        "category",
+        "country",
+        "language",
+        "themeId",
+        "coverUrl",
+        "roomFrameId",
+        "maxSeats",
+        "chatPermission",
+        "micPermission",
+        "giftPermission",
+        "entryEffectsEnabled",
+        "superMic",
+        "gameEnabled",
+        "gameType",
+        "gameRoundSeconds",
+        "tags",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserCloudMedia": {
+      "title": "UserCloudMedia",
+      "description": "Dedicated rarely-written permanent cloud backup for compressed user Profile DP and Room DP images so avatars and room covers never disappear across server restarts or next-day reopens.",
+      "type": "object",
+      "properties": {
+        "mediaId": {
+          "type": "string",
+          "description": "Deterministic owner-scoped media document ID (avatar_{uid}, profile_bg_{uid}, or room_{uid}_{roomId})",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerFirebaseUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the media owner (immutable)",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "description": "Media slot type",
+          "enum": ["avatar", "room_cover", "profile_bg"]
+        },
+        "targetId": {
+          "type": "string",
+          "description": "Target Firebase UID (for avatar/profile_bg) or Room ID (for room_cover)",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dataUrl": {
+          "type": "string",
+          "description": "Compact compressed image data URL (data:image/...)",
+          "minLength": 20,
+          "maxLength": 240000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial upload (immutable)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest DP update"
+        }
+      },
+      "required": [
+        "mediaId",
+        "ownerFirebaseUid",
+        "kind",
+        "targetId",
+        "dataUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed administrator role registry used by Firestore security rules.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Admin Firebase UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Admin email",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of admin assignment"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserCloudAccount" },
+      "description": "Owner-isolated permanent RUMI STAR user profile, ID, coins, level, SVIP, Seller ID, Super Admin/Official/CS/Guide tags, and inventory synced via Firebase Google Auth."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/CloudRoom" },
+      "description": "Owner-isolated permanent RUMI STAR user room backup synced via Firebase Auth so created rooms are never lost across server restarts."
+    },
+    "/user_media/{mediaId}": {
+      "schema": { "$ref": "#/entities/UserCloudMedia" },
+      "description": "Owner-isolated permanent cloud backup for compressed Profile DP and Room DP images, kept separate from frequently-updated /users documents for quota efficiency."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Read-only admin membership lookup table for RBAC verification."
+    }
+  }
+}

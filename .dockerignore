@@ -1,0 +1,12 @@
+.aistudio/
+node_modules/.vite/
+.git/
+*.log
+*.map
+tmp/
+migrated_prompt_history/
+.DS_Store
+bun.lock
+firestore.rules.test.ts
+security_spec.md
+eslint.config.mjs

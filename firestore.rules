@@ -1,0 +1,436 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------- GLOBAL PRIMITIVES ----------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email is string && (
+          request.auth.token.email.lower() == 'officialmeharg@gmail.com' ||
+          request.auth.token.email.lower() == 'rumistarofficial2000@gmail.com'
+        ))
+      );
+    }
+
+    function isValidBoundedItemList(arr) {
+      return arr is list &&
+        arr.size() <= 100 &&
+        (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 80));
+    }
+
+    function isValidBoundedTagList(arr) {
+      return arr is list &&
+        arr.size() <= 10 &&
+        (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 30));
+    }
+
+    // ---------------- USER VALIDATION BLUEPRINTS ----------------
+    function hasValidUserKeys(data) {
+      return data.keys().hasAll([
+          'uid', 'uniqueUid', 'email', 'username', 'avatarUrl', 'bio',
+          'country', 'language', 'gender', 'age', 'coins', 'demoPoints',
+          'diamonds', 'userLevel', 'exp', 'vipLevel', 'svipLevel',
+          'svipPoints', 'popularity', 'streakDays', 'lastCheckinDate',
+          'equippedFrame', 'selectedFrameId', 'frameEquipped', 'equippedVehicle',
+          'selectedEntryId', 'nameColor', 'customUid', 'customUidExpiresAt',
+          'familyId', 'ownedItemIds', 'superAdminBadge', 'coinSellerBadge',
+          'sellerCoins', 'sellerAssignedTotal', 'sellerWhatsapp', 'sellerOrders3d',
+          'sellerFrozen', 'sellerHideBalance', 'officialBadgeUntil', 'csBadgeUntil',
+          'guideBadgeUntil', 'adminSyncAt', 'role', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'uniqueUid', 'email', 'username', 'avatarUrl', 'bio',
+          'country', 'language', 'gender', 'age', 'coins', 'demoPoints',
+          'diamonds', 'userLevel', 'exp', 'vipLevel', 'svipLevel',
+          'svipPoints', 'popularity', 'totalGiftSent', 'cpPartnerFirebaseUid',
+          'cpPartnerUniqueUid', 'cpLevel', 'cpExp', 'cpRingId',
+          'streakDays', 'lastCheckinDate',
+          'equippedFrame', 'selectedFrameId', 'frameEquipped', 'equippedVehicle',
+          'selectedEntryId', 'nameColor', 'equippedProfileTheme', 'customUid', 'customUidExpiresAt',
+          'familyId', 'ownedItemIds', 'superAdminBadge', 'coinSellerBadge',
+          'sellerCoins', 'sellerAssignedTotal', 'sellerWhatsapp', 'sellerOrders3d',
+          'sellerFrozen', 'sellerHideBalance', 'officialBadgeUntil', 'csBadgeUntil',
+          'guideBadgeUntil', 'adminSyncAt', 'role', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidUserCore(data, userId) {
+      return data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.uid == userId &&
+        data.uniqueUid is string && data.uniqueUid.size() >= 1 && data.uniqueUid.size() <= 20 &&
+        data.uniqueUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.username is string && data.username.size() >= 1 && data.username.size() <= 32 &&
+        data.avatarUrl is string && data.avatarUrl.size() <= 500 &&
+        data.bio is string && data.bio.size() <= 200 &&
+        data.country is string && data.country.size() <= 40 &&
+        data.language is string && data.language.size() <= 40 &&
+        data.gender is string && data.gender in ['Male', 'Female', 'Other'] &&
+        data.age is number && data.age >= 18 && data.age <= 99;
+    }
+
+    function isValidUserProgress(data) {
+      return data.coins is number && data.coins >= 0 &&
+        data.demoPoints is number && data.demoPoints >= 0 &&
+        data.diamonds is number && data.diamonds >= 0 &&
+        data.userLevel is number && data.userLevel >= 0 && data.userLevel <= 1000 &&
+        data.exp is number && data.exp >= 0 &&
+        data.vipLevel is number && data.vipLevel >= 0 && data.vipLevel <= 100 &&
+        data.svipLevel is number && data.svipLevel >= 0 && data.svipLevel <= 20 &&
+        data.svipPoints is number && data.svipPoints >= 0 &&
+        data.popularity is number && data.popularity >= 0 &&
+        (!('totalGiftSent' in data) || (data.totalGiftSent is number && data.totalGiftSent >= 0)) &&
+        (!('cpPartnerFirebaseUid' in data) || (data.cpPartnerFirebaseUid is string && data.cpPartnerFirebaseUid.size() <= 128)) &&
+        (!('cpPartnerUniqueUid' in data) || (data.cpPartnerUniqueUid is string && data.cpPartnerUniqueUid.size() <= 20)) &&
+        (!('cpLevel' in data) || (data.cpLevel is number && data.cpLevel >= 0 && data.cpLevel <= 50)) &&
+        (!('cpExp' in data) || (data.cpExp is number && data.cpExp >= 0)) &&
+        (!('cpRingId' in data) || (data.cpRingId is string && data.cpRingId.size() <= 64)) &&
+        data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 10000 &&
+        data.lastCheckinDate is string && data.lastCheckinDate.size() <= 32;
+    }
+
+    function isValidUserCosmetics(data) {
+      return data.equippedFrame is string && data.equippedFrame.size() <= 80 &&
+        data.selectedFrameId is string && data.selectedFrameId.size() <= 80 &&
+        data.frameEquipped is bool &&
+        data.equippedVehicle is string && data.equippedVehicle.size() <= 80 &&
+        data.selectedEntryId is string && data.selectedEntryId.size() <= 80 &&
+        data.nameColor is string && data.nameColor.size() <= 40 &&
+        (!('equippedProfileTheme' in data) || (data.equippedProfileTheme is string && data.equippedProfileTheme.size() <= 500)) &&
+        data.customUid is string && data.customUid.size() <= 20 &&
+        data.customUidExpiresAt is number && data.customUidExpiresAt >= 0 &&
+        data.familyId is string && data.familyId.size() <= 64 &&
+        isValidBoundedItemList(data.ownedItemIds);
+    }
+
+    function isValidUserPrivileges(data) {
+      return data.superAdminBadge is bool &&
+        data.coinSellerBadge is bool &&
+        data.sellerCoins is number && data.sellerCoins >= 0 &&
+        data.sellerAssignedTotal is number && data.sellerAssignedTotal >= 0 &&
+        data.sellerWhatsapp is string && data.sellerWhatsapp.size() <= 40 &&
+        data.sellerOrders3d is number && data.sellerOrders3d >= 0 && data.sellerOrders3d <= 1000000 &&
+        data.sellerFrozen is bool &&
+        data.sellerHideBalance is bool &&
+        data.officialBadgeUntil is number && data.officialBadgeUntil >= 0 &&
+        data.csBadgeUntil is number && data.csBadgeUntil >= 0 &&
+        data.guideBadgeUntil is number && data.guideBadgeUntil >= 0 &&
+        data.adminSyncAt is number && data.adminSyncAt >= 0 &&
+        data.role is string && data.role in ['user', 'admin'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserAccount(data, userId) {
+      return hasValidUserKeys(data) &&
+        isValidUserCore(data, userId) &&
+        isValidUserProgress(data) &&
+        isValidUserCosmetics(data) &&
+        isValidUserPrivileges(data);
+    }
+
+    function isImmutableUserUid(userId) {
+      return (existing().get('uid', '') is string && existing().get('uid', '') != '')
+        ? incoming().uid == existing().uid
+        : incoming().uid == userId;
+    }
+
+    function isImmutableUserCreatedAt() {
+      return existing().get('createdAt', null) is timestamp
+        ? incoming().createdAt == existing().createdAt
+        : incoming().createdAt == request.time;
+    }
+
+    function isImmutableUserUniqueUid() {
+      return (existing().get('uniqueUid', '') is string && existing().get('uniqueUid', '') != '')
+        ? incoming().uniqueUid == existing().uniqueUid
+        : true;
+    }
+
+    function isImmutableUserRole() {
+      return existing().get('role', '') in ['user', 'admin']
+        ? incoming().role == existing().role
+        : incoming().role == 'user';
+    }
+
+    function keepsAdminFieldsUnchanged() {
+      return incoming().superAdminBadge == existing().get('superAdminBadge', false) &&
+        incoming().coinSellerBadge == existing().get('coinSellerBadge', false) &&
+        incoming().sellerAssignedTotal == existing().get('sellerAssignedTotal', 0) &&
+        incoming().sellerOrders3d == existing().get('sellerOrders3d', 0) &&
+        incoming().sellerFrozen == existing().get('sellerFrozen', false) &&
+        incoming().sellerCoins <= existing().get('sellerCoins', 0) &&
+        incoming().officialBadgeUntil == existing().get('officialBadgeUntil', 0) &&
+        incoming().csBadgeUntil == existing().get('csBadgeUntil', 0) &&
+        incoming().guideBadgeUntil == existing().get('guideBadgeUntil', 0) &&
+        incoming().adminSyncAt == existing().get('adminSyncAt', 0);
+    }
+
+    function isOwnerAccountSyncAction(userId) {
+      return isImmutableUserUid(userId) &&
+        isImmutableUserCreatedAt() &&
+        isImmutableUserRole() &&
+        isImmutableUserUniqueUid() &&
+        incoming().updatedAt == request.time &&
+        keepsAdminFieldsUnchanged() &&
+        incoming().diff(existing()).addedKeys().hasOnly([
+          'uid', 'uniqueUid', 'email', 'username', 'avatarUrl', 'bio',
+          'country', 'language', 'gender', 'age', 'coins', 'demoPoints',
+          'diamonds', 'userLevel', 'exp', 'vipLevel', 'svipLevel',
+          'svipPoints', 'popularity', 'totalGiftSent', 'cpPartnerFirebaseUid',
+          'cpPartnerUniqueUid', 'cpLevel', 'cpExp', 'cpRingId',
+          'streakDays', 'lastCheckinDate',
+          'equippedFrame', 'selectedFrameId', 'frameEquipped', 'equippedVehicle',
+          'selectedEntryId', 'nameColor', 'equippedProfileTheme', 'customUid', 'customUidExpiresAt',
+          'familyId', 'ownedItemIds', 'superAdminBadge', 'coinSellerBadge',
+          'sellerCoins', 'sellerAssignedTotal', 'sellerWhatsapp', 'sellerOrders3d',
+          'sellerFrozen', 'sellerHideBalance', 'officialBadgeUntil', 'csBadgeUntil',
+          'guideBadgeUntil', 'adminSyncAt', 'role', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().diff(existing()).changedKeys().hasOnly([
+          'email', 'username', 'avatarUrl', 'bio', 'country', 'language',
+          'gender', 'age', 'coins', 'demoPoints', 'diamonds', 'userLevel',
+          'exp', 'vipLevel', 'svipLevel', 'svipPoints', 'popularity',
+          'totalGiftSent', 'cpPartnerFirebaseUid', 'cpPartnerUniqueUid', 'cpLevel', 'cpExp', 'cpRingId',
+          'streakDays', 'lastCheckinDate', 'equippedFrame', 'selectedFrameId',
+          'frameEquipped', 'equippedVehicle', 'selectedEntryId', 'nameColor',
+          'equippedProfileTheme', 'customUid', 'customUidExpiresAt', 'familyId', 'ownedItemIds',
+          'superAdminBadge', 'coinSellerBadge', 'sellerCoins', 'sellerAssignedTotal',
+          'sellerWhatsapp', 'sellerOrders3d', 'sellerFrozen', 'sellerHideBalance',
+          'officialBadgeUntil', 'csBadgeUntil', 'guideBadgeUntil', 'adminSyncAt',
+          'updatedAt'
+        ]);
+    }
+
+    function isDefaultNewOwnerPrivileges() {
+      return incoming().uid == request.auth.uid &&
+        incoming().role == 'user' &&
+        incoming().superAdminBadge == false &&
+        incoming().coinSellerBadge == false &&
+        incoming().sellerCoins == 0 &&
+        incoming().sellerAssignedTotal == 0 &&
+        incoming().sellerOrders3d == 0 &&
+        incoming().sellerFrozen == false &&
+        incoming().officialBadgeUntil == 0 &&
+        incoming().csBadgeUntil == 0 &&
+        incoming().guideBadgeUntil == 0 &&
+        incoming().adminSyncAt == 0;
+    }
+
+    // ---------------- ROOM VALIDATION BLUEPRINTS ----------------
+    function hasValidRoomKeys(data) {
+      return data.keys().hasAll([
+          'roomId', 'ownerFirebaseUid', 'ownerUniqueUid', 'title', 'announcement',
+          'category', 'country', 'language', 'themeId', 'coverUrl', 'roomFrameId',
+          'maxSeats', 'chatPermission', 'micPermission', 'giftPermission',
+          'entryEffectsEnabled', 'superMic', 'gameEnabled', 'gameType',
+          'gameRoundSeconds', 'tags', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'roomId', 'ownerFirebaseUid', 'ownerUniqueUid', 'title', 'announcement',
+          'category', 'country', 'language', 'themeId', 'coverUrl', 'roomFrameId',
+          'maxSeats', 'chatPermission', 'micPermission', 'giftPermission',
+          'entryEffectsEnabled', 'superMic', 'gameEnabled', 'gameType',
+          'gameRoundSeconds', 'tags', 'isActive', 'totalGiftCoins', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidCloudRoomCore(data, roomId) {
+      return data.roomId is string && data.roomId.size() >= 1 && data.roomId.size() <= 64 &&
+        data.roomId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.roomId == roomId &&
+        data.ownerFirebaseUid is string && data.ownerFirebaseUid.size() >= 1 && data.ownerFirebaseUid.size() <= 128 &&
+        data.ownerFirebaseUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerUniqueUid is string && data.ownerUniqueUid.size() >= 1 && data.ownerUniqueUid.size() <= 20 &&
+        data.ownerUniqueUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 60 &&
+        data.announcement is string && data.announcement.size() <= 200 &&
+        data.category is string && data.category.size() <= 40 &&
+        data.country is string && data.country.size() <= 40 &&
+        data.language is string && data.language.size() <= 40;
+    }
+
+    function isValidCloudRoomSettings(data) {
+      return data.themeId is string && data.themeId.size() <= 60 &&
+        data.coverUrl is string && data.coverUrl.size() <= 500 &&
+        data.roomFrameId is string && data.roomFrameId.size() <= 64 &&
+        data.maxSeats is number && data.maxSeats >= 8 && data.maxSeats <= 13 &&
+        data.chatPermission is string && data.chatPermission in ['anyone', 'seated'] &&
+        data.micPermission is string && data.micPermission in ['anyone', 'invite'] &&
+        data.giftPermission is string && data.giftPermission in ['anyone', 'seated', 'off'] &&
+        data.entryEffectsEnabled is bool &&
+        data.superMic is bool &&
+        data.gameEnabled is bool &&
+        data.gameType is string && data.gameType in ['wheel', 'crash', 'slots'] &&
+        data.gameRoundSeconds is number && data.gameRoundSeconds >= 5 && data.gameRoundSeconds <= 30 &&
+        isValidBoundedTagList(data.tags) &&
+        data.isActive is bool &&
+        (!('totalGiftCoins' in data) || (data.totalGiftCoins is number && data.totalGiftCoins >= 0)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCloudRoom(data, roomId) {
+      return hasValidRoomKeys(data) &&
+        isValidCloudRoomCore(data, roomId) &&
+        isValidCloudRoomSettings(data);
+    }
+
+    function isRoomUpdateAction() {
+      return incoming().roomId == existing().roomId &&
+        incoming().ownerFirebaseUid == existing().ownerFirebaseUid &&
+        (existing().get('createdAt', null) is timestamp
+          ? incoming().createdAt == existing().createdAt
+          : incoming().createdAt == request.time) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'ownerUniqueUid', 'title', 'announcement', 'category', 'country',
+          'language', 'themeId', 'coverUrl', 'roomFrameId', 'maxSeats',
+          'chatPermission', 'micPermission', 'giftPermission', 'entryEffectsEnabled',
+          'superMic', 'gameEnabled', 'gameType', 'gameRoundSeconds', 'tags',
+          'isActive', 'totalGiftCoins', 'updatedAt'
+        ]);
+    }
+
+    // ---------------- USER MEDIA VALIDATION BLUEPRINTS ----------------
+    function isMediaIdOwnedByCaller(mediaId) {
+      return isSignedIn() && (
+        mediaId == ('avatar_' + request.auth.uid) ||
+        mediaId == ('profile_bg_' + request.auth.uid) ||
+        mediaId.matches('^room_' + request.auth.uid + '_[a-zA-Z0-9_\\-]+$')
+      );
+    }
+
+    function isValidUserMedia(data, mediaId) {
+      return data.keys().hasAll([
+          'mediaId', 'ownerFirebaseUid', 'kind', 'targetId', 'dataUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'mediaId', 'ownerFirebaseUid', 'kind', 'targetId', 'dataUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        data.mediaId is string && data.mediaId == mediaId &&
+        data.ownerFirebaseUid is string && data.ownerFirebaseUid.size() >= 1 &&
+        data.ownerFirebaseUid.size() <= 128 &&
+        data.ownerFirebaseUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.kind is string && data.kind in ['avatar', 'room_cover', 'profile_bg'] &&
+        data.targetId is string && data.targetId.size() >= 1 &&
+        data.targetId.size() <= 128 &&
+        data.targetId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.dataUrl is string && data.dataUrl.size() >= 20 &&
+        data.dataUrl.size() <= 240000 &&
+        data.dataUrl[0:11] == 'data:image/' &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isUserMediaUpdateAction() {
+      return incoming().mediaId == existing().mediaId &&
+        incoming().ownerFirebaseUid == existing().ownerFirebaseUid &&
+        (existing().get('createdAt', null) is timestamp
+          ? incoming().createdAt == existing().createdAt
+          : incoming().createdAt == request.time) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'kind', 'targetId', 'dataUrl', 'updatedAt'
+        ]);
+    }
+
+    // ---------------- COLLECTIONS ----------------
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedEmail() &&
+        isValidId(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        ((isOwner(userId) && isDefaultNewOwnerPrivileges()) || isAdmin());
+
+      allow update: if isVerifiedEmail() &&
+        isValidId(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        (
+          (isOwner(userId) && isOwnerAccountSyncAction(userId)) ||
+          (isAdmin() && isImmutableUserUid(userId) && isImmutableUserCreatedAt() && incoming().updatedAt == request.time)
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /rooms/{roomId} {
+      allow get: if isSignedIn() && isValidId(roomId) && (existing().ownerFirebaseUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerFirebaseUid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedEmail() &&
+        isValidId(roomId) &&
+        isValidCloudRoom(incoming(), roomId) &&
+        (incoming().ownerFirebaseUid == request.auth.uid || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedEmail() &&
+        isValidId(roomId) &&
+        isValidCloudRoom(incoming(), roomId) &&
+        isRoomUpdateAction() &&
+        (existing().ownerFirebaseUid == request.auth.uid || isAdmin());
+
+      allow delete: if isAdmin() && isValidId(roomId);
+    }
+
+    match /user_media/{mediaId} {
+      allow get: if isSignedIn() && isValidId(mediaId) && (isMediaIdOwnedByCaller(mediaId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerFirebaseUid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedEmail() &&
+        isValidId(mediaId) &&
+        isValidUserMedia(incoming(), mediaId) &&
+        ((isMediaIdOwnedByCaller(mediaId) && incoming().ownerFirebaseUid == request.auth.uid) || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedEmail() &&
+        isValidId(mediaId) &&
+        isValidUserMedia(incoming(), mediaId) &&
+        isUserMediaUpdateAction() &&
+        ((isMediaIdOwnedByCaller(mediaId) && existing().ownerFirebaseUid == request.auth.uid) || isAdmin());
+
+      allow delete: if isAdmin() && isValidId(mediaId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+  }
+}

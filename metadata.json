@@ -1,0 +1,10 @@
+{
+  "name": "RUMI STAR",
+  "description": "RUMI STAR is a mobile-first social voice chat platform with multi-mic rooms, live PK battles, arcade games, animated SVIP video frames, gifting, and coin recharge wallet.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
